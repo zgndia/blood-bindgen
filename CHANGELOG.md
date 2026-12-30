@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `generate` translates Doxygen `@arg` / `\arg` parameter tags the same way as `@param`.
 - `action.yml` adds optional `only` and `exclude` inputs to pass `--only`/`--exclude` globs to `check` (by
   @nikhiljangid120).
 - `action.yml` adds an optional `summary` input to disable writing `GITHUB_STEP_SUMMARY` (by @nikhiljangid120).

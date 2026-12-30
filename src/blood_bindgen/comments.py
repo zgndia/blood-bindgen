@@ -451,7 +451,7 @@ def translated_prose(lines: list[str]) -> list[str]:
     for line in lines:
         indent = line[: len(line) - len(line.lstrip())]
         parts, start = [], 0
-        for m in re.finditer(rf"\s+(?=[@\\](t?param|retval|li|{'|'.join(TITLED)})\b)", line):
+        for m in re.finditer(rf"\s+(?=[@\\](t?param|arg|retval|li|{'|'.join(TITLED)})\b)", line):
             before = line[: m.start()]
             if not re.search(r"[A-Za-z0-9]", before):
                 # A bullet alone before the command, as in `* @param s ...`:
@@ -460,7 +460,7 @@ def translated_prose(lines: list[str]) -> list[str]:
                     start = m.end()
                 continue
             if m[1] in ("return", "returns", "result") and not (
-                before.rstrip()[-1:] in ".!?;" or re.search(r"[@\\]t?param\b", before)
+                before.rstrip()[-1:] in ".!?;" or re.search(r"[@\\](?:t?param|arg)\b", before)
             ):
                 # `if @return == 0` talks about the value, not a Returns line.
                 continue
@@ -490,7 +490,9 @@ def translated_prose(lines: list[str]) -> list[str]:
             lambda m: f"{m[1]}{'#' * (2 + len(m[2]) // 3)} {m[3]}",
             line,
         )
-        line = re.sub(r"^(\s*)[@\\]t?param(?:\s*\[[\w, ]+\])?\s+(\w+(?:,\w+)*|\.\.\.)\s+(?=\S)", r"\1`\2`: ", line)
+        line = re.sub(
+            r"^(\s*)[@\\](?:t?param|arg)(?:\s*\[[\w, ]+\])?\s+(\w+(?:,\w+)*|\.\.\.)\s+(?=\S)", r"\1`\2`: ", line
+        )
         line = re.sub(r"^(\s*)[@\\]retval\s+(?:#|::)?([^\s:]+):?$", r"\1Returns `\2`", line)
         line = re.sub(r"^(\s*)[@\\]retval\s+(?:#|::)?([^\s:]+):?\s+", r"\1Returns `\2`: ", line)
         line = re.sub(rf"^(\s*)[@\\]({'|'.join(TITLED)})\b", lambda m: m[1] + TITLED[m[2]], line)

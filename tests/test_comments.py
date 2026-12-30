@@ -721,3 +721,21 @@ def test_translated_prose_drops_callgraph_directives():
         "Done.",
     ]
     assert translated_prose(lines) == ["Summary.", "@callgrapher stays", "Done."]
+
+
+@pytest.mark.parametrize("prefix", ["@", "\\"])
+def test_doxygen_arg_alias_matches_param_and_respects_word_boundary(prefix):
+    assert comments.translated(
+        [
+            f"{prefix}arg x value",
+            f"{prefix}arg[in] count number of items",
+            f"{prefix}arg a,b coordinates @return sum",
+            f"{prefix}argument stays literal",
+        ]
+    ) == [
+        "`x`: value",
+        "`count`: number of items",
+        "`a,b`: coordinates",
+        "Returns: sum",
+        f"{prefix}argument stays literal",
+    ]
